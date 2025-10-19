@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frequency Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9f7ef;
+            border-radius: 4px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .result p {
+            margin: 5px 0;
+        }
+        
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Frequency Calculator</h1>
+        
+        <div class="input-group">
+            <label for="baseFrequency">Base Frequency:</label>
+            <input type="number" id="baseFrequency" step="any" placeholder="Enter base frequency">
+        </div>
+        
+        <div class="input-group">
+            <label for="baseUnit">Base Frequency Unit:</label>
+            <select id="baseUnit">
+                <option value="MHz">MHz</option>
+                <option value="kHz">kHz</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label for="operation">Operation:</label>
+            <select id="operation">
+                <option value="add">Add</option>
+                <option value="subtract">Subtract</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label for="adjustmentValue">Adjustment Value:</label>
+            <input type="number" id="adjustmentValue" step="any" placeholder="Enter adjustment value">
+        </div>
+        
+        <div class="input-group">
+            <label for="adjustmentUnit">Adjustment Unit:</label>
+            <select id="adjustmentUnit">
+                <option value="MHz">MHz</option>
+                <option value="kHz">kHz</option>
+                <option value="Hz">Hz</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label for="decimalPlaces">Decimal Places in Result:</label>
+            <input type="number" id="decimalPlaces" min="0" max="10" value="4" placeholder="Number of decimal places">
+        </div>
+        
+        <button onclick="calculateFrequency()">Calculate</button>
+        
+        <div class="result" id="result" style="display: none;">
+            <p><strong>Original Frequency:</strong> <span id="originalFreq"></span></p>
+            <p><strong>Adjustment:</strong> <span id="adjustment"></span></p>
+            <p><strong>Result:</strong> <span id="resultFreq"></span></p>
+        </div>
+    </div>
+
+    <script>
+        function calculateFrequency() {
+            // Get input values
+            const baseFrequency = parseFloat(document.getElementById('baseFrequency').value);
+            const baseUnit = document.getElementById('baseUnit').value;
+            const operation = document.getElementById('operation').value;
+            const adjustmentValue = parseFloat(document.getElementById('adjustmentValue').value);
+            const adjustmentUnit = document.getElementById('adjustmentUnit').value;
+            const decimalPlaces = parseInt(document.getElementById('decimalPlaces').value) || 4;
+            
+            // Validate inputs
+            if (isNaN(baseFrequency) || isNaN(adjustmentValue)) {
+                alert("Please enter valid numbers for both base frequency and adjustment value.");
+                return;
+            }
+            
+            // Convert base frequency to Hz
+            let baseFrequencyInHz;
+            if (baseUnit === "MHz") {
+                baseFrequencyInHz = baseFrequency * 1000000;
+            } else {
+                baseFrequencyInHz = baseFrequency * 1000;
+            }
+            
+            // Convert adjustment value to Hz
+            let adjustmentValueInHz;
+            if (adjustmentUnit === "MHz") {
+                adjustmentValueInHz = adjustmentValue * 1000000;
+            } else if (adjustmentUnit === "kHz") {
+                adjustmentValueInHz = adjustmentValue * 1000;
+            } else {
+                adjustmentValueInHz = adjustmentValue;
+            }
+            
+            // Perform calculation
+            let resultFrequencyInHz;
+            if (operation === "add") {
+                resultFrequencyInHz = baseFrequencyInHz + adjustmentValueInHz;
+            } else {
+                resultFrequencyInHz = baseFrequencyInHz - adjustmentValueInHz;
+            }
+            
+            // Display results
+            const resultElement = document.getElementById('result');
+            resultElement.style.display = 'block';
+            
+            // Format original frequency
+            document.getElementById('originalFreq').textContent = 
+                `${baseFrequency.toFixed(decimalPlaces)} ${baseUnit} (${baseFrequencyInHz.toLocaleString()} Hz)`;
+            
+            // Format adjustment
+            document.getElementById('adjustment').textContent = 
+                `${operation === "add" ? "+" : "-"} ${adjustmentValue.toFixed(decimalPlaces)} ${adjustmentUnit} (${adjustmentValueInHz.toLocaleString()} Hz)`;
+            
+            // Format result in the original base unit and Hz
+            let resultInBaseUnit;
+            if (baseUnit === "MHz") {
+                resultInBaseUnit = resultFrequencyInHz / 1000000;
+            } else {
+                resultInBaseUnit = resultFrequencyInHz / 1000;
+            }
+            
+            document.getElementById('resultFreq').textContent = 
+                `${resultInBaseUnit.toFixed(decimalPlaces)} ${baseUnit} (${resultFrequencyInHz.toLocaleString()} Hz)`;
+        }
+    </script>
+</body>
+</html>
